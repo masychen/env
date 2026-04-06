@@ -52,6 +52,8 @@ export BAT_PAGER="less"
 export BAT_THEME="TwoDark"
 export PAGER=most
 
+export PATH="/opt/homebrew/opt/mysql-client/bin:$PATH"
+export PATH="/opt/homebrew/opt/libpq/bin:$PATH"
 export PATH="$HOME/bin:$PATH"
 export PATH="$HOME/.local/bin:$PATH"
 
@@ -202,9 +204,10 @@ export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
 eval "$(starship init zsh)"
 
 # ============================
-# Pyenv prompt
+# pyenv/fnm prompt
 # ============================
 eval "$(pyenv init -)"
+eval "$(fnm env --use-on-cd)"
 
 # ============================
 # 以下两个插件必须放最后

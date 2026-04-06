@@ -5,5 +5,5 @@ set expandtab
 set autoindent
 "set number
 "set ruler
-colorscheme default
+colorscheme Catppuccin
 
