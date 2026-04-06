@@ -202,6 +202,11 @@ export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
 eval "$(starship init zsh)"
 
 # ============================
+# Pyenv prompt
+# ============================
+eval "$(pyenv init -)"
+
+# ============================
 # 以下两个插件必须放最后
 # ============================
 source /opt/homebrew/share/zsh-autosuggestions/zsh-autosuggestions.zsh
