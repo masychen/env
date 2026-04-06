@@ -52,7 +52,6 @@ export BAT_PAGER="less"
 export BAT_THEME="TwoDark"
 export PAGER=most
 
-export PATH="/usr/local/bin:$PATH"
 export PATH="$HOME/bin:$PATH"
 export PATH="$HOME/.local/bin:$PATH"
 
@@ -86,7 +85,7 @@ proxy_on
 # ============================
 # Aliases
 # ============================
-alias cd='z'
+# zoxide 插件已注册 z/zi 命令，不 alias cd 以避免影响脚本中的 builtin cd
 alias vim='nvim'
 alias cat='bat --paging=never'
 alias ll='eza -alh --icons --group-directories-first'
@@ -100,6 +99,7 @@ alias gc='git commit'
 alias dk='docker'
 alias dkc='docker compose'
 alias ports='lsof -i -P -n | grep LISTEN'
+alias gb='git branch --sort=-committerdate | head -20'
 alias myip='curl -s ifconfig.me'
 alias reload='source ~/.zshrc && echo "✅ zshrc reloaded"'
 alias zshconfig='$EDITOR ~/.zshrc'
@@ -140,6 +140,12 @@ rgi() {
 mkcd() {
   mkdir -p "$1" && builtin cd "$1"
 }
+
+# 查看指定端口被哪个进程占用
+whop() { lsof -i :"$1" -P -n; }
+
+# 解压后自动进入同名目录（配合 extract 插件）
+xcd() { extract "$1" && builtin cd "${1%.*}"; }
 
 # ============================
 # Brew zsh-completions
@@ -200,3 +206,7 @@ eval "$(starship init zsh)"
 # ============================
 source /opt/homebrew/share/zsh-autosuggestions/zsh-autosuggestions.zsh
 source /opt/homebrew/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+
+# history-substring-search 按键绑定（必须在插件 source 之后）
+bindkey '^[[A' history-substring-search-up    # ↑ 向上搜索
+bindkey '^[[B' history-substring-search-down  # ↓ 向下搜索
