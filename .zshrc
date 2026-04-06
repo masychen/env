@@ -89,7 +89,6 @@ proxy_on
 # ============================
 # zoxide 插件已注册 z/zi 命令，不 alias cd 以避免影响脚本中的 builtin cd
 alias vim='nvim'
-alias cat='bat --paging=never'
 alias ll='eza -alh --icons --group-directories-first'
 alias lt='eza --tree --level=2 --icons'
 alias gs='git status'
