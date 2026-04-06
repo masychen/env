@@ -1,8 +1,6 @@
 # ============================
 # 基础设置
 # ============================
-typeset -U PATH  # PATH 自动去重
-
 export ZSH="$HOME/.oh-my-zsh"
 ZSH_THEME=""  # 使用 Starship，不需要 OMZ 主题
 
@@ -52,10 +50,7 @@ export BAT_PAGER="less"
 export BAT_THEME="TwoDark"
 export PAGER=most
 
-export PATH="/opt/homebrew/opt/mysql-client/bin:$PATH"
-export PATH="/opt/homebrew/opt/libpq/bin:$PATH"
-export PATH="$HOME/bin:$PATH"
-export PATH="$HOME/.local/bin:$PATH"
+# PATH 已在 .zshenv 中统一设置
 
 # ============================
 # 代理开关
@@ -203,10 +198,13 @@ export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
 eval "$(starship init zsh)"
 
 # ============================
-# pyenv/fnm prompt
+# pyenv/fnm（交互式补全和 cd 自动切换，PATH 已在 .zshenv 中设置）
 # ============================
 eval "$(pyenv init -)"
 eval "$(fnm env --use-on-cd)"
+
+# bun completions
+[ -s "/Users/joychen/.bun/_bun" ] && source "/Users/joychen/.bun/_bun"
 
 # ============================
 # 以下两个插件必须放最后

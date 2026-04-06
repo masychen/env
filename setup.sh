@@ -112,7 +112,7 @@ install_fzf_bindings() {
 # 6. 链接 dotfiles
 # ============================
 link_dotfiles() {
-  local files=(.zshrc .zprofile .vimrc .mostrc)
+  local files=(.zshenv .zshrc .zprofile .vimrc .mostrc)
 
   info "链接 dotfiles..."
   for f in "${files[@]}"; do
