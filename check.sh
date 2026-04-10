@@ -1,7 +1,9 @@
 #!/bin/bash
 # ============================
 # 环境依赖检查脚本
-# 检查 dotfiles 所需的命令和配置是否就绪
+# 用法:
+#   ./check.sh            # 检查当前用户
+#   sudo ./check.sh cli   # 检查指定用户 (Home 下的状态)
 # ============================
 
 # 确保 Homebrew 在 PATH 中
@@ -9,10 +11,10 @@ if [ -f /opt/homebrew/bin/brew ]; then
   eval "$(/opt/homebrew/bin/brew shellenv)"
 fi
 
-RED='\033[0;31m'
-GREEN='\033[0;32m'
-YELLOW='\033[0;33m'
-NC='\033[0m' # No Color
+DOTFILES_DIR="$(cd "$(dirname "$0")" && pwd)"
+source "$DOTFILES_DIR/_lib.sh"
+
+resolve_target "${1:-}"
 
 pass=0
 fail=0
@@ -69,9 +71,12 @@ check_file() {
 echo "=============================="
 echo " 环境依赖检查"
 echo "=============================="
+echo " 目标用户:  $TARGET_USER"
+echo " 目标 home: $TARGET_HOME"
+echo "=============================="
 echo
 
-# ---- 包管理器 ----
+# ---- 包管理器 (系统级) ----
 echo "[包管理器]"
 check_cmd brew "Homebrew"
 echo
@@ -79,11 +84,11 @@ echo
 # ---- Shell 基础 ----
 echo "[Shell 基础]"
 check_cmd zsh "Zsh"
-check_dir "$HOME/.oh-my-zsh" "Oh My Zsh"
+check_dir "$TARGET_HOME/.oh-my-zsh" "Oh My Zsh"
 check_cmd starship "Starship 提示符"
 echo
 
-# ---- 核心工具 ----
+# ---- 核心工具 (全局二进制) ----
 echo "[核心工具]"
 check_cmd nvim "Neovim 编辑器（别名 vim）"
 check_cmd bat "bat（别名 cat）"
@@ -98,13 +103,15 @@ echo
 echo "[Zsh 插件]"
 check_file /opt/homebrew/share/zsh-autosuggestions/zsh-autosuggestions.zsh "zsh-autosuggestions"
 check_file /opt/homebrew/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh "zsh-syntax-highlighting"
-if brew list zsh-completions &>/dev/null 2>&1; then
-  echo -e "  ${GREEN}✓${NC} zsh-completions"
-  ((pass++))
-else
-  echo -e "  ${RED}✗${NC} zsh-completions"
-  ((fail++))
-fi
+# zsh-completions 没有单一 .zsh 文件，检查其 site-functions 目录
+check_dir /opt/homebrew/share/zsh-completions "zsh-completions"
+echo
+
+# ---- dotfiles (目标用户 home 下的文件状态) ----
+echo "[Dotfiles]"
+for f in .zshenv .zshrc .zprofile .vimrc .mostrc; do
+  check_file "$TARGET_HOME/$f" "$f"
+done
 echo
 
 # ---- 容器 & 开发工具 ----
@@ -142,6 +149,10 @@ echo "=============================="
 
 if [ "$fail" -gt 0 ]; then
   echo
-  echo "提示: 运行 ./setup.sh 可自动安装缺失的依赖"
+  if [ "$TARGET_IS_SELF" -eq 1 ]; then
+    echo "提示: 运行 ./setup.sh 可自动安装缺失的依赖"
+  else
+    echo "提示: 运行 sudo ./setup.sh $TARGET_USER 可为目标用户补齐依赖"
+  fi
   exit 1
 fi

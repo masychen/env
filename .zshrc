@@ -18,6 +18,14 @@ plugins=(
   command-not-found
 )
 
+# brew zsh-completions 必须在 OMZ 加载前加进 FPATH，
+# 让 OMZ 内部那唯一一次 compinit 扫到。不要在 OMZ 之后再 compinit，
+# 两次 compinit 会把 completion 注册表搞乱，导致 tab 补全报
+# "_main_complete:179: permission denied" 之类的诡异错误。
+if type brew &>/dev/null; then
+  FPATH="$(brew --prefix)/share/zsh-completions:$FPATH"
+fi
+
 source $ZSH/oh-my-zsh.sh
 
 # ============================
@@ -144,15 +152,6 @@ whop() { lsof -i :"$1" -P -n; }
 xcd() { extract "$1" && builtin cd "${1%.*}"; }
 
 # ============================
-# Brew zsh-completions
-# ============================
-if type brew &>/dev/null; then
-  FPATH=$(brew --prefix)/share/zsh-completions:$FPATH
-  autoload -Uz compinit
-  compinit
-fi
-
-# ============================
 # Conda 懒加载（大幅提升启动速度）
 # ============================
 conda() {
@@ -204,7 +203,7 @@ eval "$(pyenv init -)"
 eval "$(fnm env --use-on-cd)"
 
 # bun completions
-[ -s "/Users/joychen/.bun/_bun" ] && source "/Users/joychen/.bun/_bun"
+[ -s "$HOME/.bun/_bun" ] && source "$HOME/.bun/_bun"
 
 # ============================
 # 以下两个插件必须放最后
