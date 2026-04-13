@@ -147,4 +147,26 @@ copy_dotfiles() {
     chmod 644 "$dst"
     echo "  已复制: $f"
   done
+
+  # 跨用户发布时对 .zshrc 做少量定制
+  if [ "${TARGET_IS_SELF:-1}" -eq 0 ]; then
+    patch_zshrc_for_other_user "$TARGET_HOME/.zshrc"
+  fi
+}
+
+# ============================
+# patch_zshrc_for_other_user <path>
+#   对发给其它用户 (例如 cli) 的 .zshrc 做定制:
+#   - 默认关闭代理 (把末尾裸调用的 proxy_on 注释掉)
+# ============================
+patch_zshrc_for_other_user() {
+  local f="$1"
+  [ -f "$f" ] || return 0
+
+  # 把独占一行的 proxy_on 调用注释掉, 但保留 proxy_on() 函数定义
+  # 匹配: 行首 proxy_on 后面可跟空白和注释, 不是 proxy_on() / proxy_on {
+  if grep -qE '^proxy_on[[:space:]]*(#.*)?$' "$f"; then
+    sed -i '' -E 's|^(proxy_on[[:space:]]*(#.*)?)$|# \1   # 跨用户发布默认关闭, 需要时手动 proxy_on|' "$f"
+    info "已关闭 $TARGET_USER 的默认代理 (仍可手动 proxy_on 开启)"
+  fi
 }
