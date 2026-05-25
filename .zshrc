@@ -148,6 +148,29 @@ mkcd() {
 # 查看指定端口被哪个进程占用
 whop() { lsof -i :"$1" -P -n; }
 
+# 设置当前项目 Git 提交身份
+git_personal() {
+  git rev-parse --is-inside-work-tree >/dev/null 2>&1 || {
+    echo "❌ 当前目录不在 Git 仓库中"
+    return 1
+  }
+
+  git config user.name "joychen"
+  git config user.email "masychen@gmail.com"
+  echo "✅ 当前项目 Git 用户: joychen <masychen@gmail.com>"
+}
+
+git_company() {
+  git rev-parse --is-inside-work-tree >/dev/null 2>&1 || {
+    echo "❌ 当前目录不在 Git 仓库中"
+    return 1
+  }
+
+  git config user.name "chensisong"
+  git config user.email "chensisong@gm825.com"
+  echo "✅ 当前项目 Git 用户: chensisong <chensisong@gm825.com>"
+}
+
 # 解压后自动进入同名目录（配合 extract 插件）
 xcd() { extract "$1" && builtin cd "${1%.*}"; }
 

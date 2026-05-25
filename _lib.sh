@@ -105,12 +105,12 @@ run_as_target_stdin() {
 # ============================
 # copy_dotfiles
 #   从 $DOTFILES_DIR 将 dotfiles 复制到 $TARGET_HOME
-#   非软链；已存在的旧文件会备份到 $TARGET_HOME/.backup/<时间戳>/ 下
+#   非软链；目标文件内容不同才复制，旧文件会备份到 $TARGET_HOME/.backup/<时间戳>/ 下
 #   跨用户时会 chown 到目标用户
 # ============================
 copy_dotfiles() {
   local files=(.zshenv .zshrc .zprofile .vimrc .mostrc)
-  local f src dst backup_dir
+  local f src dst publish_src tmp_src backup_dir
   local ts
   ts="$(date +%Y%m%d%H%M%S)"
   backup_dir="$TARGET_HOME/.backup/$ts"
@@ -125,10 +125,25 @@ copy_dotfiles() {
       continue
     fi
 
+    publish_src="$src"
+    tmp_src=""
+    if [ "${TARGET_IS_SELF:-1}" -eq 0 ] && [ "$f" = ".zshrc" ]; then
+      tmp_src="$(mktemp "${TMPDIR:-/tmp}/dotfiles.XXXXXX")"
+      cp "$src" "$tmp_src"
+      patch_zshrc_for_other_user "$tmp_src" 1
+      publish_src="$tmp_src"
+    fi
+
     if [ -L "$dst" ]; then
       warn "移除旧软链: $dst"
       rm -f "$dst"
     elif [ -e "$dst" ]; then
+      if cmp -s "$publish_src" "$dst"; then
+        echo "  未修改，跳过: $f"
+        [ -n "$tmp_src" ] && rm -f "$tmp_src"
+        continue
+      fi
+
       # 第一次遇到需要备份的文件时，按需创建本次备份目录
       if [ ! -d "$backup_dir" ]; then
         mkdir -p "$backup_dir"
@@ -140,7 +155,8 @@ copy_dotfiles() {
       mv "$dst" "$backup_dir/$f"
     fi
 
-    cp "$src" "$dst"
+    cp "$publish_src" "$dst"
+    [ -n "$tmp_src" ] && rm -f "$tmp_src"
     if [ "${TARGET_IS_SELF:-1}" -eq 0 ]; then
       chown "$TARGET_USER":staff "$dst"
     fi
@@ -148,25 +164,24 @@ copy_dotfiles() {
     echo "  已复制: $f"
   done
 
-  # 跨用户发布时对 .zshrc 做少量定制
-  if [ "${TARGET_IS_SELF:-1}" -eq 0 ]; then
-    patch_zshrc_for_other_user "$TARGET_HOME/.zshrc"
-  fi
 }
 
 # ============================
-# patch_zshrc_for_other_user <path>
+# patch_zshrc_for_other_user <path> [quiet]
 #   对发给其它用户 (例如 cli) 的 .zshrc 做定制:
 #   - 默认关闭代理 (把末尾裸调用的 proxy_on 注释掉)
 # ============================
 patch_zshrc_for_other_user() {
   local f="$1"
+  local quiet="${2:-0}"
   [ -f "$f" ] || return 0
 
   # 把独占一行的 proxy_on 调用注释掉, 但保留 proxy_on() 函数定义
   # 匹配: 行首 proxy_on 后面可跟空白和注释, 不是 proxy_on() / proxy_on {
   if grep -qE '^proxy_on[[:space:]]*(#.*)?$' "$f"; then
     sed -i '' -E 's|^(proxy_on[[:space:]]*(#.*)?)$|# \1   # 跨用户发布默认关闭, 需要时手动 proxy_on|' "$f"
-    info "已关闭 $TARGET_USER 的默认代理 (仍可手动 proxy_on 开启)"
+    if [ "$quiet" -ne 1 ]; then
+      info "已关闭 $TARGET_USER 的默认代理 (仍可手动 proxy_on 开启)"
+    fi
   fi
 }
