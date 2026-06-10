@@ -242,31 +242,17 @@ bindkey '^[[B' history-substring-search-down  # ↓ 向下搜索
 deepseek_default() {
   export ANTHROPIC_BASE_URL=https://api.deepseek.com/anthropic
   export ANTHROPIC_AUTH_TOKEN=
-  export ANTHROPIC_MODEL=deepseek-v4-pro[1m]
-  export ANTHROPIC_DEFAULT_OPUS_MODEL=deepseek-v4-pro[1m]
-  export ANTHROPIC_DEFAULT_SONNET_MODEL=deepseek-v4-pro[1m]
-  export ANTHROPIC_DEFAULT_HAIKU_MODEL=deepseek-v4-flash
-  export CLAUDE_CODE_SUBAGENT_MODEL=deepseek-v4-flash
-  export CLAUDE_CODE_EFFORT_LEVEL=max
   echo "✅ DeepSeek 默认配置"
 }
 
-deepseek_sprite() {
-  export ANTHROPIC_BASE_URL=https://sprite.gm825.net/router/anthropic
-  export ANTHROPIC_AUTH_TOKEN=
-  export ANTHROPIC_MODEL=DeepSeek-A/deepseek-v4-pro[1m]
-  export ANTHROPIC_DEFAULT_OPUS_MODEL=DeepSeek-A/deepseek-v4-pro[1m]
-  export ANTHROPIC_DEFAULT_SONNET_MODEL=DeepSeek-A/deepseek-v4-pro[1m]
-  export ANTHROPIC_DEFAULT_HAIKU_MODEL=DeepSeek-A/deepseek-v4-flash
-  export CLAUDE_CODE_SUBAGENT_MODEL=DeepSeek-A/deepseek-v4-flash
-  export CLAUDE_CODE_EFFORT_LEVEL=max
-  echo "✅ DeepSeek Sprite 配置"
+deepseek_wk() {
+  export ANTHROPIC_BASE_URL="https://sub2api.gm825.net"
+  export ANTHROPIC_AUTH_TOKEN=""
+  echo "✅ DeepSeek wk 配置"
 }
 
 deepseek_reset() {
-  unset ANTHROPIC_BASE_URL ANTHROPIC_AUTH_TOKEN ANTHROPIC_MODEL
-  unset ANTHROPIC_DEFAULT_OPUS_MODEL ANTHROPIC_DEFAULT_SONNET_MODEL ANTHROPIC_DEFAULT_HAIKU_MODEL
-  unset CLAUDE_CODE_SUBAGENT_MODEL CLAUDE_CODE_EFFORT_LEVEL
+  unset ANTHROPIC_BASE_URL ANTHROPIC_AUTH_TOKEN
   echo "✅ DeepSeek 环境变量已重置"
 }
 
