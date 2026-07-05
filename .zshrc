@@ -4,6 +4,10 @@
 export ZSH="$HOME/.oh-my-zsh"
 ZSH_THEME=""  # 使用 Starship，不需要 OMZ 主题
 
+# Homebrew PATH — /etc/zprofile 的 path_helper 会把 /opt/homebrew/bin
+# 排到 /usr/bin 后面，所以在这里重新前置回来
+export PATH="/opt/homebrew/bin:/opt/homebrew/sbin:$PATH"
+
 # ============================
 # Oh My Zsh 插件
 # ============================
