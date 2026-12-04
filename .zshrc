@@ -246,12 +246,30 @@ bindkey '^[[B' history-substring-search-down  # ↓ 向下搜索
 deepseek_default() {
   export ANTHROPIC_BASE_URL=https://api.deepseek.com/anthropic
   export ANTHROPIC_AUTH_TOKEN=
+  export CLAUDE_CODE_EFFORT_LEVEL=max
+  export ANTHROPIC_MODEL=deepseek-flash[1m]
+  export ANTHROPIC_DEFAULT_OPUS_MODEL=deepseek-flash[1m]
+  export ANTHROPIC_DEFAULT_SONNET_MODEL=deepseek-flash[1m]
+  export ANTHROPIC_DEFAULT_HAIKU_MODEL=deepseek-flash
+  export CLAUDE_CODE_SUBAGENT_MODEL=deepseek-flash
+  export CLAUDE_CODE_EFFORT_LEVEL=max
+  export CLAUDE_CODE_AUTO_COMPACT_WINDOW=786432
+  
   echo "✅ DeepSeek 默认配置"
 }
 
 deepseek_wk() {
   export ANTHROPIC_BASE_URL="https://sub2api.gm825.net"
   export ANTHROPIC_AUTH_TOKEN=""
+  export CLAUDE_CODE_EFFORT_LEVEL=max
+  export ANTHROPIC_MODEL=deepseek-flash[1m]
+  export ANTHROPIC_DEFAULT_OPUS_MODEL=deepseek-flash[1m]
+  export ANTHROPIC_DEFAULT_SONNET_MODEL=deepseek-flash[1m]
+  export ANTHROPIC_DEFAULT_HAIKU_MODEL=deepseek-flash
+  export CLAUDE_CODE_SUBAGENT_MODEL=deepseek-flash
+  export CLAUDE_CODE_EFFORT_LEVEL=max
+  export CLAUDE_CODE_AUTO_COMPACT_WINDOW=786432
+
   echo "✅ DeepSeek wk 配置"
 }
 
@@ -260,4 +278,4 @@ deepseek_reset() {
   echo "✅ DeepSeek 环境变量已重置"
 }
 
-deepseek_default
+deepseek_wk

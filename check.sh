@@ -112,6 +112,7 @@ echo "[Dotfiles]"
 for f in .zshenv .zshrc .zprofile .vimrc .mostrc; do
   check_file "$TARGET_HOME/$f" "$f"
 done
+check_file "$TARGET_HOME/.config/ghostty/config" "Ghostty 配置"
 echo
 
 # ---- 容器 & 开发工具 ----

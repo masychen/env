@@ -110,7 +110,7 @@ run_as_target_stdin() {
 # ============================
 copy_dotfiles() {
   local files=(.zshenv .zshrc .zprofile .vimrc .mostrc)
-  local f src dst publish_src tmp_src backup_dir
+  local f src dst publish_src tmp_src backup_dir ghostty_src ghostty_dst
   local ts
   ts="$(date +%Y%m%d%H%M%S)"
   backup_dir="$TARGET_HOME/.backup/$ts"
@@ -163,6 +163,32 @@ copy_dotfiles() {
     chmod 644 "$dst"
     echo "  已复制: $f"
   done
+
+  # Ghostty 使用 XDG 配置目录，仓库中仍按约定将源文件放在根目录
+  ghostty_src="$DOTFILES_DIR/.ghostty.config"
+  ghostty_dst="$TARGET_HOME/.config/ghostty/config"
+  if [ -f "$ghostty_src" ]; then
+    if [ -f "$ghostty_dst" ] && cmp -s "$ghostty_src" "$ghostty_dst"; then
+      echo "  未修改，跳过: .config/ghostty/config"
+    else
+      if [ -e "$ghostty_dst" ] || [ -L "$ghostty_dst" ]; then
+        mkdir -p "$backup_dir"
+        if [ "${TARGET_IS_SELF:-1}" -eq 0 ]; then
+          chown "$TARGET_USER":staff "$TARGET_HOME/.backup" "$backup_dir"
+        fi
+        warn "备份已有文件: $ghostty_dst -> $backup_dir/ghostty-config"
+        mv "$ghostty_dst" "$backup_dir/ghostty-config"
+      fi
+
+      mkdir -p "$TARGET_HOME/.config/ghostty"
+      cp "$ghostty_src" "$ghostty_dst"
+      if [ "${TARGET_IS_SELF:-1}" -eq 0 ]; then
+        chown -R "$TARGET_USER":staff "$TARGET_HOME/.config/ghostty"
+      fi
+      chmod 644 "$ghostty_dst"
+      echo "  已复制: .config/ghostty/config"
+    fi
+  fi
 
 }
 
