@@ -16,18 +16,16 @@ plugins=(
   docker
   zoxide
   history-substring-search
-  fzf
   sudo            # 双击 ESC 自动加 sudo
   extract         # 万能解压命令 x
-  command-not-found
 )
 
 # brew zsh-completions 必须在 OMZ 加载前加进 FPATH，
 # 让 OMZ 内部那唯一一次 compinit 扫到。不要在 OMZ 之后再 compinit，
 # 两次 compinit 会把 completion 注册表搞乱，导致 tab 补全报
 # "_main_complete:179: permission denied" 之类的诡异错误。
-if type brew &>/dev/null; then
-  FPATH="$(brew --prefix)/share/zsh-completions:$FPATH"
+if [ -d "${HOMEBREW_PREFIX:-/opt/homebrew}/share/zsh-completions" ]; then
+  FPATH="${HOMEBREW_PREFIX:-/opt/homebrew}/share/zsh-completions:$FPATH"
 fi
 
 source $ZSH/oh-my-zsh.sh
@@ -72,7 +70,7 @@ proxy_on() {
   export http_proxy=http://127.0.0.1:7897
   export all_proxy=socks5://127.0.0.1:7897
   export no_proxy=127.0.0.1,localhost,*.local,192.168.0.0/16,10.0.0.0/8,172.16.0.0/12,172.18.0.0/16
-  echo "🌐 Proxy ON"
+  [[ "$1" != "--quiet" ]] && echo "🌐 Proxy ON"
 }
 
 proxy_off() {
@@ -89,7 +87,7 @@ proxy_status() {
 }
 
 # 默认开启代理，不需要时注释掉下面这行
-proxy_on
+proxy_on --quiet
 
 # ============================
 # Aliases
@@ -179,34 +177,9 @@ git_company() {
 xcd() { extract "$1" && builtin cd "${1%.*}"; }
 
 # ============================
-# Conda 懒加载（大幅提升启动速度）
-# ============================
-conda() {
-  unfunction conda mamba 2>/dev/null
-  local conda_setup
-  conda_setup="$('/opt/homebrew/Caskroom/miniforge/base/bin/conda' 'shell.zsh' 'hook' 2>/dev/null)"
-  if [ $? -eq 0 ]; then
-    eval "$conda_setup"
-  else
-    if [ -f "/opt/homebrew/Caskroom/miniforge/base/etc/profile.d/conda.sh" ]; then
-      . "/opt/homebrew/Caskroom/miniforge/base/etc/profile.d/conda.sh"
-    else
-      export PATH="/opt/homebrew/Caskroom/miniforge/base/bin:$PATH"
-    fi
-  fi
-  conda "$@"
-}
-
-# 如果用 mamba 也懒加载
-mamba() {
-  conda # 先触发 conda 初始化
-  mamba "$@"
-}
-
-# ============================
 # fzf
 # ============================
-[ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
+command -v fzf &>/dev/null && source <(fzf --zsh)
 
 export FZF_DEFAULT_OPTS="
   --height=40%
@@ -221,13 +194,22 @@ export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
 # ============================
 # Starship prompt
 # ============================
-eval "$(starship init zsh)"
+command -v starship &>/dev/null && eval "$(starship init zsh)"
 
 # ============================
-# pyenv/fnm（交互式补全和 cd 自动切换，PATH 已在 .zshenv 中设置）
+# pyenv/fnm（交互式补全和 cd 自动切换，静态 PATH 已在 .zshenv 中设置）
 # ============================
-eval "$(pyenv init -)"
-eval "$(fnm env --use-on-cd)"
+command -v pyenv &>/dev/null && eval "$(pyenv init - --no-rehash)"
+if command -v fnm &>/dev/null; then
+  # 剔除静态默认路径与旧的 fnm_multishells 路径，避免重复项与重复 source 时 PATH 变长
+  path=(${path:#*/fnm_multishells/*/bin})
+  path=(${path:#"${FNM_DIR:-$HOME/.local/share/fnm}/aliases/default/bin"})
+  if (( $+functions[_fnm_autoload_hook] )) && [[ -n "$FNM_MULTISHELL_PATH" && -d "$FNM_MULTISHELL_PATH/bin" ]]; then
+    path=("$FNM_MULTISHELL_PATH/bin" $path)
+  else
+    eval "$(fnm env --shell zsh --use-on-cd)"
+  fi
+fi
 
 # bun completions
 [ -s "$HOME/.bun/_bun" ] && source "$HOME/.bun/_bun"
@@ -235,47 +217,65 @@ eval "$(fnm env --use-on-cd)"
 # ============================
 # 以下两个插件必须放最后
 # ============================
-source /opt/homebrew/share/zsh-autosuggestions/zsh-autosuggestions.zsh
-source /opt/homebrew/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+[ -f "${HOMEBREW_PREFIX:-/opt/homebrew}/share/zsh-autosuggestions/zsh-autosuggestions.zsh" ] && \
+  source "${HOMEBREW_PREFIX:-/opt/homebrew}/share/zsh-autosuggestions/zsh-autosuggestions.zsh"
+[ -f "${HOMEBREW_PREFIX:-/opt/homebrew}/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh" ] && \
+  source "${HOMEBREW_PREFIX:-/opt/homebrew}/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
 
 # history-substring-search 按键绑定（必须在插件 source 之后）
 bindkey '^[[A' history-substring-search-up    # ↑ 向上搜索
 bindkey '^[[B' history-substring-search-down  # ↓ 向下搜索
 
-# deepseek
+# ============================
+# DeepSeek / Claude Code 切换（Token 存放于本机 ~/.zshrc.local）
+# ============================
 deepseek_default() {
-  export ANTHROPIC_BASE_URL=https://api.deepseek.com/anthropic
-  export ANTHROPIC_AUTH_TOKEN=
-  export CLAUDE_CODE_EFFORT_LEVEL=max
-  export ANTHROPIC_MODEL=deepseek-flash[1m]
-  export ANTHROPIC_DEFAULT_OPUS_MODEL=deepseek-flash[1m]
-  export ANTHROPIC_DEFAULT_SONNET_MODEL=deepseek-flash[1m]
-  export ANTHROPIC_DEFAULT_HAIKU_MODEL=deepseek-flash
-  export CLAUDE_CODE_SUBAGENT_MODEL=deepseek-flash
-  export CLAUDE_CODE_EFFORT_LEVEL=max
-  export CLAUDE_CODE_AUTO_COMPACT_WINDOW=786432
-  
-  echo "✅ DeepSeek 默认配置"
+  if [[ -z "$DEEPSEEK_DEFAULT_TOKEN" ]]; then
+    [[ "$1" != "--quiet" ]] && echo "❌ 未设置 DEEPSEEK_DEFAULT_TOKEN（请在 ~/.zshrc.local 中配置）"
+    return 1
+  fi
+  export ANTHROPIC_BASE_URL="https://api.deepseek.com/anthropic"
+  export ANTHROPIC_AUTH_TOKEN="$DEEPSEEK_DEFAULT_TOKEN"
+  export ANTHROPIC_MODEL="deepseek-flash[1m]"
+  export ANTHROPIC_DEFAULT_OPUS_MODEL="deepseek-flash[1m]"
+  export ANTHROPIC_DEFAULT_SONNET_MODEL="deepseek-flash[1m]"
+  export ANTHROPIC_DEFAULT_HAIKU_MODEL="deepseek-flash"
+  export CLAUDE_CODE_SUBAGENT_MODEL="deepseek-flash"
+  export CLAUDE_CODE_EFFORT_LEVEL="max"
+  export CLAUDE_CODE_AUTO_COMPACT_WINDOW="786432"
+
+  [[ "$1" != "--quiet" ]] && echo "✅ DeepSeek 默认配置"
 }
 
 deepseek_wk() {
+  if [[ -z "$DEEPSEEK_WK_TOKEN" ]]; then
+    [[ "$1" != "--quiet" ]] && echo "❌ 未设置 DEEPSEEK_WK_TOKEN（请在 ~/.zshrc.local 中配置）"
+    return 1
+  fi
   export ANTHROPIC_BASE_URL="https://sub2api.gm825.net"
-  export ANTHROPIC_AUTH_TOKEN=""
-  export CLAUDE_CODE_EFFORT_LEVEL=max
-  export ANTHROPIC_MODEL=deepseek-flash[1m]
-  export ANTHROPIC_DEFAULT_OPUS_MODEL=deepseek-flash[1m]
-  export ANTHROPIC_DEFAULT_SONNET_MODEL=deepseek-flash[1m]
-  export ANTHROPIC_DEFAULT_HAIKU_MODEL=deepseek-flash
-  export CLAUDE_CODE_SUBAGENT_MODEL=deepseek-flash
-  export CLAUDE_CODE_EFFORT_LEVEL=max
-  export CLAUDE_CODE_AUTO_COMPACT_WINDOW=786432
+  export ANTHROPIC_AUTH_TOKEN="$DEEPSEEK_WK_TOKEN"
+  export ANTHROPIC_MODEL="deepseek-flash[1m]"
+  export ANTHROPIC_DEFAULT_OPUS_MODEL="deepseek-flash[1m]"
+  export ANTHROPIC_DEFAULT_SONNET_MODEL="deepseek-flash[1m]"
+  export ANTHROPIC_DEFAULT_HAIKU_MODEL="deepseek-flash"
+  export CLAUDE_CODE_SUBAGENT_MODEL="deepseek-flash"
+  export CLAUDE_CODE_EFFORT_LEVEL="max"
+  export CLAUDE_CODE_AUTO_COMPACT_WINDOW="786432"
 
-  echo "✅ DeepSeek wk 配置"
+  [[ "$1" != "--quiet" ]] && echo "✅ DeepSeek wk 配置"
 }
 
 deepseek_reset() {
-  unset ANTHROPIC_BASE_URL ANTHROPIC_AUTH_TOKEN
+  unset ANTHROPIC_BASE_URL ANTHROPIC_AUTH_TOKEN \
+        ANTHROPIC_MODEL ANTHROPIC_DEFAULT_OPUS_MODEL \
+        ANTHROPIC_DEFAULT_SONNET_MODEL ANTHROPIC_DEFAULT_HAIKU_MODEL \
+        CLAUDE_CODE_SUBAGENT_MODEL CLAUDE_CODE_EFFORT_LEVEL \
+        CLAUDE_CODE_AUTO_COMPACT_WINDOW
   echo "✅ DeepSeek 环境变量已重置"
 }
 
-deepseek_wk
+# ============================
+# 本机私有配置（不纳入 Git，用于存放 Token 等敏感配置）
+# ============================
+[ -f "$HOME/.zshrc.local" ] && source "$HOME/.zshrc.local"
+[[ -n "$DEEPSEEK_WK_TOKEN" ]] && deepseek_wk --quiet

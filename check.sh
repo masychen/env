@@ -91,12 +91,14 @@ echo
 # ---- 核心工具 (全局二进制) ----
 echo "[核心工具]"
 check_cmd nvim "Neovim 编辑器（别名 vim）"
-check_cmd bat "bat（别名 cat）"
+check_cmd bat "bat 语法高亮查看器"
 check_cmd eza "eza（别名 ll/lt）"
-check_cmd zoxide "zoxide（别名 cd）"
+check_cmd zoxide "zoxide（命令 z/zi）"
 check_cmd fzf "fzf 模糊搜索"
 check_cmd rg "ripgrep 内容搜索"
 check_cmd most "most 分页器"
+check_cmd fnm "fnm Node 版本管理"
+check_cmd pyenv "pyenv Python 版本管理"
 echo
 
 # ---- Zsh 插件（非 OMZ 内置） ----
@@ -119,17 +121,6 @@ echo
 echo "[容器 & 开发工具]"
 check_cmd docker "Docker"
 check_warn orbctl "OrbStack"
-echo
-
-# ---- Conda ----
-echo "[Conda]"
-if [ -d "/opt/homebrew/Caskroom/miniforge/base" ]; then
-  echo -e "  ${GREEN}✓${NC} Miniforge — /opt/homebrew/Caskroom/miniforge/base"
-  ((pass++))
-else
-  echo -e "  ${YELLOW}?${NC} Miniforge 未安装（可选）"
-  ((warn++))
-fi
 echo
 
 # ---- 代理 ----
