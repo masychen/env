@@ -47,6 +47,9 @@ install_brew_packages() {
     ripgrep
     most
     starship
+    fnm
+    pyenv
+    pyenv-virtualenv
     zsh-autosuggestions
     zsh-syntax-highlighting
     zsh-completions
@@ -68,7 +71,7 @@ install_brew_packages() {
 # ============================
 install_cask_apps() {
   local casks=(
-    miniforge
+    ghostty
     orbstack
   )
 
@@ -112,14 +115,6 @@ else
   info "安装 Oh My Zsh..."
   RUNZSH=no CHSH=no KEEP_ZSHRC=yes \
     sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
-fi
-
-# ---- fzf 键绑定 ----
-if [ -f "$HOME/.fzf.zsh" ]; then
-  info "fzf 键绑定已配置"
-elif command -v brew &>/dev/null && [ -x "$(brew --prefix)/opt/fzf/install" ]; then
-  info "安装 fzf 键绑定..."
-  "$(brew --prefix)/opt/fzf/install" --key-bindings --completion --no-update-rc --no-bash --no-fish
 fi
 
 mkdir -p "$HOME/.config" "$HOME/.cache" "$HOME/.local/bin"
